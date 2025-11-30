@@ -1,52 +1,91 @@
-import '../Contact.css'
-import {useEffect, useState} from "react";
-import {base_url, period_month} from "../utils/constants.js";
+import { useEffect, useState } from "react";
+import { base_url, period_month, contactFields } from "../utils/constants.js";
+import FormField from "./ui/FormField";
+import Button from "./ui/Button";
 
 const Contact = () => {
-    const [planets, setPlanets] = useState(['wait...']);
+    const [planets, setPlanets] = useState(() => {
+        const stored = localStorage.getItem("planets");
 
-    async function getPlanets() {
-        const res = await fetch(`${base_url}/v1/planets`);
-        const data = await res.json();
-        const planets = data.map(item => item.name);
-        setPlanets(planets);
-        localStorage.setItem('planets', JSON.stringify({
-            payload: planets,
-            time: Date.now()
-        }));
-    }
+        if (!stored) return ["wait..."];
+
+        try {
+            const parsed = JSON.parse(stored);
+            if (
+                parsed &&
+                Array.isArray(parsed.payload) &&
+                typeof parsed.time === "number" &&
+                Date.now() - parsed.time < period_month
+            ) {
+                return parsed.payload;
+            }
+        } catch (err) {
+            console.error("Error reading planets from localStorage:", err);
+        }
+
+        return ["wait..."];
+    });
+
+    const [formData, setFormData] = useState(
+        contactFields.reduce((acc, field) => ({ ...acc, [field.name]: "" }), {})
+    );
+
+    const handleChange = (e) => {
+        const { name, value } = e.target;
+        setFormData((prev) => ({ ...prev, [name]: value }));
+    };
+
+    const handleSubmit = (e) => {
+        e.preventDefault();
+
+        localStorage.setItem(
+            "contactForm",
+            JSON.stringify({ ...formData, time: Date.now() })
+        );
+
+        setFormData(contactFields.reduce((acc, field) => ({ ...acc, [field.name]: "" }), {}));
+    };
 
     useEffect(() => {
-        const planets = JSON.parse(localStorage.getItem('planets'));
-        if (planets && ((Date.now() - planets.time) < period_month)) {
-            setPlanets(planets.payload);
-        } else {
-            getPlanets().then(() => console.log('Planets were loaded'));
-        }
-    }, [])
+        const fetchPlanets = async () => {
+            try {
+                const res = await fetch(`${base_url}/planets/`);
+                const data = await res.json();
+                const list = data.results ? data.results.map((p) => p.name) : [];
+                setPlanets(list);
+                localStorage.setItem(
+                    "planets",
+                    JSON.stringify({ payload: list, time: Date.now() })
+                );
+            } catch (err) {
+                console.error("Error loading planets:", err);
+                setPlanets(["Error loading planets"]);
+            }
+        };
+
+        if (planets.length === 1 && planets[0] === "wait...") fetchPlanets();
+    }, []);
 
     return (
-        <form className="container" onSubmit={e => {
-            e.preventDefault();
-        }}>
-            <label>First Name
-                <input type="text" name="firstname" placeholder="Your name.."/>
-            </label>
-            <label>Last Name
-                <input type="text" name="lastname" placeholder="Your last name.."/>
-            </label>
-            <label>Planet
-                <select name="planet">
-                    {planets.map(item => <option value={item} key={item}>{item}</option>)}
-                </select>
-            </label>
+        <form
+            className="bg-gray-100 rounded-md p-5 max-w-xl mx-auto space-y-4 my-10"
+            onSubmit={handleSubmit}
+        >
+            {contactFields.map((field) => (
+                <FormField
+                    key={field.name}
+                    field={field}
+                    value={formData[field.name]}
+                    onChange={handleChange}
+                    options={field.type === "select" ? planets : []}
+                />
+            ))}
 
-            <label>Subject
-                <textarea name="subject" placeholder="Write something.."></textarea>
-            </label>
-            <button type="submit">Submit</button>
+            <Button type="submit" className="bg-green-600 hover:bg-green-700 text-white p-3">
+                Submit
+            </Button>
         </form>
-    )
-}
+    );
+};
 
 export default Contact;

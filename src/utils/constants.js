@@ -17,3 +17,21 @@ export const starWarsInfo = `Star Wars is an American epic space opera media fra
 The original 1977 film, retroactively subtitled Episode IV: A New Hope, was followed by the sequels Episode V: The Empire Strikes Back (1980) and Episode VI: Return of the Jedi (1983), forming the original Star Wars trilogy. Lucas later returned to the series to write and direct a prequel trilogy, consisting of Episode I: The Phantom Menace (1999), Episode II: Attack of the Clones (2002), and Episode III: Revenge of the Sith (2005). In 2012, Lucas sold his production company to Disney, relinquishing his ownership of the franchise. This led to a sequel trilogy, consisting of Episode VII: The Force Awakens (2015), Episode VIII: The Last Jedi (2017), and Episode IX: The Rise of Skywalker (2019).
 
 All nine films, collectively referred to as the "Skywalker Saga", were nominated for Academy Awards, with Oscars going to the first three releases. Together with the theatrical live action "anthology" films Rogue One (2016) and Solo (2018), the combined box office revenue of the films equate to over US$10 billion, making Star Wars the third-highest-grossing film franchise in cinematic history.`
+
+export const heroFields = [
+    { key: 'name', label: 'Name' },
+    { key: 'gender', label: 'Gender' },
+    { key: 'birth_year', label: 'Birth Year' },
+    { key: 'height', label: 'Height' },
+    { key: 'mass', label: 'Mass' },
+    { key: 'hair_color', label: 'Hair Color' },
+    { key: 'skin_color', label: 'Skin Color' },
+    { key: 'eye_color', label: 'Eye Color' }
+];
+
+export const contactFields = [
+    { name: 'firstname', label: 'First Name', type: 'text', placeholder: 'Your name..' },
+    { name: 'lastname', label: 'Last Name', type: 'text', placeholder: 'Your last name..' },
+    { name: 'planet', label: 'Planet', type: 'select' },
+    { name: 'subject', label: 'Subject', type: 'textarea', placeholder: 'Write something..' }
+];

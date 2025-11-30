@@ -1,50 +1,61 @@
-import {base_url, period_month} from "../utils/constants.js";
-import {useEffect, useState} from "react";
+import { base_url, period_month, heroFields } from "../utils/constants.js";
+import { useEffect, useState } from "react";
 
 const AboutMe = () => {
-    const [hero, setHero] = useState();
+    const [hero, setHero] = useState(() => {
+        const saved = localStorage.getItem("hero");
+        return saved ? JSON.parse(saved) : null;
+    });
+
     useEffect(() => {
-        const hero = JSON.parse(localStorage.getItem("hero"));
-        if (hero && ((Date.now() - hero.timestamp) < period_month)) {
-            setHero(hero.payload);
-        } else {
-            fetch(`${base_url}/v1/peoples/1`)
-                .then(response => response.json())
-                .then(data => {
-                    const info = {
-                        name: data.name,
-                        gender: data.gender,
-                        birth_year: data.birth_year,
-                        height: data.height,
-                        mass: data.mass,
-                        hair_color: data.hair_color,
-                        skin_color: data.skin_color,
-                        eye_color: data.eye_color
-                    }
-                    setHero(info);
-                    localStorage.setItem("hero", JSON.stringify({
-                        payload: info,
-                        timestamp: Date.now()
-                    }));
-                })
-        }
-    }, [])
+        if (hero && (Date.now() - hero.timestamp < period_month)) return;
+
+        fetch(`${base_url}/people/1/`)
+            .then(res => res.json())
+            .then(data => {
+                const info = {
+                    name: data.name,
+                    gender: data.gender,
+                    birth_year: data.birth_year,
+                    height: data.height,
+                    mass: data.mass,
+                    hair_color: data.hair_color,
+                    skin_color: data.skin_color,
+                    eye_color: data.eye_color
+                };
+
+                const heroData = { payload: info, timestamp: Date.now() };
+                setHero(heroData);
+                localStorage.setItem("hero", JSON.stringify(heroData));
+            })
+            .catch(() => setHero(null));
+    }, []);
+
+    if (!hero) {
+        return (
+            <div className="min-h-screen p-10">
+                <p className="text-4xl">Loading...</p>
+            </div>
+        );
+    }
+
+    const person = hero.payload;
 
     return (
-        <>
-            {(!!hero) &&
-                <div className='fs-2 lh-lg text-justify ms-5'>
-                    <p><span className='display-3'>name:</span> {hero.name}</p>
-                    <p><span className='display-3'>gender:</span> {hero.gender}</p>
-                    <p><span className='display-3'>birth year:</span> {hero.birth_year}</p>
-                    <p><span className='display-3'>height:</span> {hero.height}</p>
-                    <p><span className='display-3'>mass:</span> {hero.mass}</p>
-                    <p><span className='display-3'>hair color:</span> {hero.hair_color}</p>
-                    <p><span className='display-3'>skin color:</span> {hero.skin_color}</p>
-                    <p><span className='display-3'>eye color:</span> {hero.eye_color}</p>
-                </div>
-            }
-        </>
+        <div className="min-h-screen flex flex-col items-center justify-center p-10">
+            <div className="text-7xl font-semibold mb-6 text-center">
+                About Me:
+            </div>
+
+            <div className="text-5xl space-y-3 text-center">
+                {heroFields.map(field => (
+                    <p key={field.key}>
+                        <span className="font-bold capitalize">{field.label}:</span>{" "}
+                        <span className="font-normal">{person[field.key]}</span>
+                    </p>
+                ))}
+            </div>
+        </div>
     );
 };
 
