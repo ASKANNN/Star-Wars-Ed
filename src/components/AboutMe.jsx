@@ -1,5 +1,5 @@
-import { base_url, period_month, heroFields } from "../utils/constants.js";
-import { useEffect, useState } from "react";
+import {base_url, period_month} from "../utils/constants.js";
+import {useEffect, useState} from "react";
 
 const AboutMe = () => {
     const [hero, setHero] = useState(() => {
@@ -13,18 +13,11 @@ const AboutMe = () => {
         fetch(`${base_url}/people/1/`)
             .then(res => res.json())
             .then(data => {
-                const info = {
-                    name: data.name,
-                    gender: data.gender,
-                    birth_year: data.birth_year,
-                    height: data.height,
-                    mass: data.mass,
-                    hair_color: data.hair_color,
-                    skin_color: data.skin_color,
-                    eye_color: data.eye_color
+                const heroData = {
+                    payload: data,
+                    timestamp: Date.now()
                 };
 
-                const heroData = { payload: info, timestamp: Date.now() };
                 setHero(heroData);
                 localStorage.setItem("hero", JSON.stringify(heroData));
             })
@@ -48,15 +41,16 @@ const AboutMe = () => {
             </div>
 
             <div className="text-5xl space-y-3 text-center">
-                {heroFields.map(field => (
-                    <p key={field.key}>
-                        <span className="font-bold capitalize">{field.label}:</span>{" "}
-                        <span className="font-normal">{person[field.key]}</span>
+                {Object.keys(person).map(key => (
+                    <p key={key}>
+                        <span className="font-bold capitalize">{key.replace('_', ' ')}:</span>{" "}
+                        <span className="font-normal">{person[key]}</span>
                     </p>
                 ))}
             </div>
         </div>
     );
 };
+
 
 export default AboutMe;

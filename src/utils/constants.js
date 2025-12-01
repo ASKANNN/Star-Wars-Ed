@@ -18,17 +18,6 @@ The original 1977 film, retroactively subtitled Episode IV: A New Hope, was foll
 
 All nine films, collectively referred to as the "Skywalker Saga", were nominated for Academy Awards, with Oscars going to the first three releases. Together with the theatrical live action "anthology" films Rogue One (2016) and Solo (2018), the combined box office revenue of the films equate to over US$10 billion, making Star Wars the third-highest-grossing film franchise in cinematic history.`
 
-export const heroFields = [
-    { key: 'name', label: 'Name' },
-    { key: 'gender', label: 'Gender' },
-    { key: 'birth_year', label: 'Birth Year' },
-    { key: 'height', label: 'Height' },
-    { key: 'mass', label: 'Mass' },
-    { key: 'hair_color', label: 'Hair Color' },
-    { key: 'skin_color', label: 'Skin Color' },
-    { key: 'eye_color', label: 'Eye Color' }
-];
-
 export const contactFields = [
     { name: 'firstname', label: 'First Name', type: 'text', placeholder: 'Your name..' },
     { name: 'lastname', label: 'Last Name', type: 'text', placeholder: 'Your last name..' },
